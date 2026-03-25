@@ -1,0 +1,29 @@
+[Unit]
+Description=Process Monitor Service with eBPF
+Documentation=https://github.com/yourrepo/process-monitor
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/process-monitor -o /var/lib/process-monitor/processes.json -i 10
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+# Требуется для eBPF
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_NET_ADMIN CAP_BPF CAP_PERFMON
+AmbientCapabilities=CAP_SYS_ADMIN CAP_BPF CAP_PERFMON
+
+# Безопасность
+NoNewPrivileges=false
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/process-monitor /var/run
+
+# Ресурсы
+LimitNOFILE=65536
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target
